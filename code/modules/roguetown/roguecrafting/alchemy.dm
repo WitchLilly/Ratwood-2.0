@@ -106,7 +106,7 @@
 	reqs = list(/obj/item/reagent_containers/glass/bottle/alchemical = 1, /obj/item/reagent_containers/food/snacks/grown/rogue/fyritius = 1, /obj/item/alch/golddust = 1, /obj/item/alch/viscera = 2)
 	craftdiff = 5	//Master-level
 
-/// The only cure for the Black Briar
+/// The only cure for the Black Briar (Aside from Divine Rebirth)
 /datum/crafting_recipe/roguetown/alchemy/black_briar_cure
 	name = "briar cure potion"
 	category = "Table"
