@@ -89,24 +89,27 @@
 	ZOMBIFICATION
 */
 /datum/component/rot/corpse/process()
+	var/mob/living/carbon/body = parent
+	if(istype(body.loc, /obj/structure/black_briar/heart)) // The Briar keeps its hosts fresh
+		last_process = 0
+		return
 	var/time_elapsed = last_process ? (world.time - last_process)/10 : 1
 	..()
 	if(has_world_trait(/datum/world_trait/pestra_mercy))
 		amount -= 5 * time_elapsed
 
-	var/mob/living/carbon/C = parent
 	var/is_zombie
-	if(HAS_TRAIT(C, TRAIT_DNR) || isconstruct(C))
+	if(HAS_TRAIT(body, TRAIT_DNR) || isconstruct(body))
 		return
-	if(C.mind)
-		if(C.mind.has_antag_datum(/datum/antagonist/zombie))
+	if(body.mind)
+		if(body.mind.has_antag_datum(/datum/antagonist/zombie))
 			is_zombie = TRUE
 	if(!is_zombie)
-		if(C.stat != DEAD)
+		if(body.stat != DEAD)
 			qdel(src)
 			return
 
-	var/area/A = get_area(C)
+	var/area/current_area = get_area(body)
 	// Only the apothecary and church protects from turning deadite, should be limited to sacred spaces and sterile wards, not just some guy's house
 	var/static/list/rot_protected_areas = typecacheof(list(
 		/area/rogue/indoors/town/physician,
@@ -117,14 +120,14 @@
 		/area/rogue/outdoors/town/roofs/church,
 		/area/rogue/outdoors/town/roofs/desert/church,
 	))
-	if(is_type_in_typecache(A, rot_protected_areas) && !has_world_trait(/datum/world_trait/zizo_bite))
+	if(is_type_in_typecache(current_area, rot_protected_areas) && !has_world_trait(/datum/world_trait/zizo_bite))
 		return
-	if (istype(A, /area/rogue/indoors/deathsedge))	//Stops rotting inside Death's Edge (Death's Door spell area)
+	if (istype(current_area, /area/rogue/indoors/deathsedge))	//Stops rotting inside Death's Edge (Death's Door spell area)
 		return
 
 
 
-	if(!(C.mob_biotypes & (MOB_ORGANIC|MOB_UNDEAD)))
+	if(!(body.mob_biotypes & (MOB_ORGANIC|MOB_UNDEAD)))
 		qdel(src)
 		return
 
@@ -133,46 +136,46 @@
 		zombie_time = 1 MINUTES
 	if(amount > zombie_time)
 		if(is_zombie)
-			var/datum/antagonist/zombie/Z = C.mind.has_antag_datum(/datum/antagonist/zombie)
-			if(Z && !Z.has_turned && !Z.revived && C.stat == DEAD)
-				C.infected = TRUE
-				wake_zombie(C, infected_wake = TRUE, converted = FALSE)
+			var/datum/antagonist/zombie/zombie_antag = body.mind.has_antag_datum(/datum/antagonist/zombie)
+			if(zombie_antag && !zombie_antag.has_turned && !zombie_antag.revived && body.stat == DEAD)
+				body.infected = TRUE
+				wake_zombie(body, infected_wake = TRUE, converted = FALSE)
 
 	var/findonerotten = FALSE
 	var/shouldupdate = FALSE
 	var/dustme = FALSE
-	for(var/obj/item/bodypart/B in C.bodyparts)
-		if(!B.skeletonized && B.is_organic_limb())
-			if(!B.rotted)
+	for(var/obj/item/bodypart/limb in body.bodyparts)
+		if(!limb.skeletonized && limb.is_organic_limb())
+			if(!limb.rotted)
 				if(amount > 20 MINUTES)
-					B.set_rotted(TRUE)
+					limb.set_rotted(TRUE)
 					findonerotten = TRUE
 					shouldupdate = TRUE
-					C.apply_status_effect(/datum/status_effect/debuff/rotted_zombie)	//-8 con to rotting zombie corpse.
+					body.apply_status_effect(/datum/status_effect/debuff/rotted_zombie)	//-8 con to rotting zombie corpse.
 			else
 				if(amount > 40 MINUTES)
 					if(!is_zombie)
-						B.skeletonize()
-						if(C.dna && C.dna.species)
-							C.dna.species.species_traits |= NOBLOOD
-						C.apply_status_effect(/datum/status_effect/debuff/rotted_zombie)	//-8 con to rotting zombie corpse - duplicate as a failsafe.
+						limb.skeletonize()
+						if(body.dna && body.dna.species)
+							body.dna.species.species_traits |= NOBLOOD
+						body.apply_status_effect(/datum/status_effect/debuff/rotted_zombie)	//-8 con to rotting zombie corpse - duplicate as a failsafe.
 						shouldupdate = TRUE
 				else
 					findonerotten = TRUE
 		if(amount > 35 MINUTES)  // Code to delete a corpse after 35 minutes if it's not a zombie and not skeletonized. Possible failsafe.
 			if(!is_zombie)
-				if(!C.client)	// We want to dust NPC bodies, not player bodies.
-					if(B.skeletonized)
+				if(!body.client)	// We want to dust NPC bodies, not player bodies.
+					if(limb.skeletonized)
 						dustme = TRUE
 
 	if(dustme)
 		qdel(src)
-		return C.dust(drop_items=TRUE)
+		return body.dust(drop_items=TRUE)
 
 	if(findonerotten)
-		var/turf/open/T = C.loc
-		if(istype(T))
-			T.pollute_turf(/datum/pollutant/rot, 5)
+		var/turf/open/body_turf = body.loc
+		if(istype(body_turf))
+			body_turf.pollute_turf(/datum/pollutant/rot, 5)
 			set_flies(!is_zombie)
 		else
 			set_flies(FALSE)
@@ -180,11 +183,11 @@
 		set_flies(FALSE)
 	if(shouldupdate)
 		if(findonerotten)
-			if(ishuman(C))
-				var/mob/living/carbon/human/H = C
-				H.set_skin_tone("878f79") //elf ears
+			if(ishuman(body))
+				var/mob/living/carbon/human/human_body = body
+				human_body.set_skin_tone("878f79") //elf ears
 			set_flies(!is_zombie)
-		C.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
+		body.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /datum/component/rot/simple
 	var/rot_start = SIMPLE_CORPSE_ROT_START

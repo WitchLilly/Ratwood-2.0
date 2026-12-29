@@ -407,7 +407,7 @@
 				break
 
 			// Apply or refresh the healing effect
-			target.apply_status_effect(/datum/status_effect/buff/lay_hands, healing_power, user.patron)
+			target.apply_status_effect(/datum/status_effect/buff/lay_hands, healing_power, user.get_true_patron())
 
 			// Consume devotion for this healing cycle
 			user.devotion?.update_devotion(-devotion_per_tick)
@@ -446,10 +446,10 @@
 
 			var/water_qty = max(1, holy_skill) + 1
 			var/list/water_contents = list(/datum/reagent/water/cursed = water_qty)
-			if(user.patron.undead_hater == TRUE)
+			if(user.get_true_patron()?.undead_hater)
 				water_contents = list(/datum/reagent/water/blessed = water_qty)
 			
-			if(istype(user.patron, /datum/patron/divine/pestra))
+			if(istype(user.get_true_patron(), /datum/patron/divine/pestra))
 				if(istype(user.rmb_intent, /datum/rmb_intent/weak)|| holy_skill < SKILL_LEVEL_APPRENTICE)
 					water_contents = list(/datum/reagent/water/blessed = water_qty)
 				else

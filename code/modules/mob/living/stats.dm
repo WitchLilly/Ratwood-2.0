@@ -43,6 +43,13 @@
 	new_patron.on_gain(src)
 	return TRUE
 
+/// The god this mob really serves. Only differs from patron while the Black Briar has taken over.
+/mob/living/proc/get_true_patron()
+	if(!istype(patron, /datum/patron/black_briar))
+		return patron
+	var/datum/wound/black_briar/chest/root = get_briar_root(src)
+	return root?.original_patron || patron
+
 /datum/species
 	// Associative list of stat (STAT_STRENGTH, etc) bonuses used to differentiate each race. They should ALWAYS be positive.
 	var/list/race_bonus = list()

@@ -222,7 +222,7 @@
 		str_change += 1
 		perc_change += 1
 
-	if(owner.patron.type == /datum/patron/divine/eora)
+	if(owner.get_true_patron()?.type == /datum/patron/divine/eora)
 		str_change += 2
 		perc_change += 2
 		if(owner.get_skill_level(/datum/skill/magic/holy) >= 1)

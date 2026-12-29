@@ -220,7 +220,7 @@
 			playsound(target, 'sound/magic/PSY.ogg', 100, FALSE, -1)
 			user.playsound_local(user, 'sound/magic/PSY.ogg', 100, FALSE, -1)
 			return FALSE
-		if(user.patron?.undead_hater && (target.mob_biotypes & MOB_UNDEAD))
+		if(user.get_true_patron()?.undead_hater && (target.mob_biotypes & MOB_UNDEAD))
 			if(SEND_SIGNAL(target, COMSIG_LIVING_MIRACLE_SEAR, user) & COMPONENT_MIRACLE_SEAR_REFUSED)
 				target.visible_message(span_info("A wave of divine energy crashes over [target]!"), span_notice("I'm crushed by healing energies!"))
 				return TRUE
@@ -235,10 +235,10 @@
 		var/list/water = list(/turf/open/water/bath, /turf/open/water/ocean, /turf/open/water/cleanshallow, /turf/open/water/swamp, /turf/open/water/swamp/deep, /turf/open/water/pond, /turf/open/water/river)
 
 		// Calculate situational bonus based on water nearby
-		for (var/turf/O in oview(3, user))
-			if (is_type_in_list(O, water))
+		for (var/turf/nearby_water in oview(3, user))
+			if (is_type_in_list(nearby_water, water))
 				situational_bonus = min(situational_bonus + 0.1, 2)
-		for (var/turf/open/water/ocean/deep/O in oview(3, user))
+		for (var/turf/open/water/ocean/deep/nearby_water in oview(3, user))
 			situational_bonus += 0.5
 
 		var/holy_skill = user.get_skill_level(associated_skill)

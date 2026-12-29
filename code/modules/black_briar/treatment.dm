@@ -36,8 +36,18 @@
 
 /// Trims the thorns off with a knife
 /obj/item/black_briar_rosa/attackby(obj/item/tool, mob/living/user, params)
-	// TODO (PR 2): with a knife, replace this with a trimmed rosa after a short do_after()
-	return ..()
+	if(!thorny || !istype(tool, /obj/item/rogueweapon/huntingknife))
+		return ..()
+	user.visible_message(span_notice("[user] starts trimming the thorns off [src]."), span_notice("I start trimming the thorns off [src]."))
+	if(!do_after(user, BRIAR_TRIM_TIME, target = src))
+		return TRUE
+	var/obj/item/black_briar_rosa/trimmed/trimmed_rosa = new(drop_location())
+	var/was_held = user.is_holding(src)
+	to_chat(user, span_notice("I cut away the last of the thorns."))
+	qdel(src)
+	if(was_held)
+		user.put_in_hands(trimmed_rosa)
+	return TRUE
 
 /// Safe to handle, and the key ingredient of the cure
 /obj/item/black_briar_rosa/trimmed
@@ -48,19 +58,28 @@
 /// The only thing that ends an infection
 /datum/reagent/black_briar_cure
 	name = "Briar-Cure"
-	description = "A silver-flecked draught that withers the Black Briar at its root."
+	description = "A dark draught of cold iron that withers the Black Briar at its root."
 	color = "#8d7f9c"
-	taste_description = "silver and wilted petals"
-	metabolization_rate = 0.1
+	taste_description = "cold iron and wilted petals"
+	metabolization_rate = 1
+	self_consuming = TRUE // Still works on a failing liver
 
-/// Applies a dose to the drinker's infection
+/// Warns an infected drinker that one swig is not enough
+/datum/reagent/black_briar_cure/on_mob_metabolize(mob/living/drinker)
+	. = ..()
+	if(volume < BRIAR_CURE_DOSE && get_briar_root(drinker))
+		to_chat(drinker, span_notice("The draught burns at something in my chest. I need to drink the whole vial."))
+
+/// Builds up in an infected drinker until there is a whole dose, then spends it. Anyone else just passes it.
 /datum/reagent/black_briar_cure/on_mob_life(mob/living/carbon/drinker)
-	// TODO (PR 2): spend one dose and call receive_cure_dose() on get_briar_root()
-	return ..()
+	var/datum/wound/black_briar/chest/root = get_briar_root(drinker)
+	if(!root)
+		return ..()
+	if(round(volume, 0.1) < BRIAR_CURE_DOSE)
+		return
+	holder.remove_reagent(type, BRIAR_CURE_DOSE)
+	root.receive_cure_dose()
 
-/// Finished cure
+/// Finished cure, enough for one dose
 /obj/item/reagent_containers/glass/bottle/alchemical/black_briar_cure
-	list_reagents = list(/datum/reagent/black_briar_cure = 30)
-
-// TODO (PR 2): add the recipe to code/modules/roguetown/roguecrafting/alchemy.dm once the cure works, because the
-// recipe books list every alchemy recipe. Expert alchemy (craftdiff = 4): 1 trimmed rosa, 1 silver dust, 1 viscera, 1 alchemical bottle.
+	list_reagents = list(/datum/reagent/black_briar_cure = BRIAR_CURE_DOSE)

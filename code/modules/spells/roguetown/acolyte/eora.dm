@@ -22,12 +22,12 @@
 /obj/item/clothing/head/peaceflower/equipped(mob/living/carbon/human/user, slot)
 	. = ..()
 	if(slot == SLOT_HEAD)
-		var/trait_given = user?.patron?.type == /datum/patron/divine/eora ? TRAIT_EORAN_CONTENTED : TRAIT_PACIFISM
+		var/trait_given = user?.get_true_patron()?.type == /datum/patron/divine/eora ? TRAIT_EORAN_CONTENTED : TRAIT_PACIFISM
 		ADD_TRAIT(user, trait_given, "peaceflower_[REF(src)]")
 		user.apply_status_effect(/datum/status_effect/buff/peaceflower)
 
 /obj/item/clothing/head/peaceflower/dropped(mob/living/carbon/human/user)
-	var/trait_given = user?.patron?.type == /datum/patron/divine/eora ? TRAIT_EORAN_CONTENTED : TRAIT_PACIFISM
+	var/trait_given = user?.get_true_patron()?.type == /datum/patron/divine/eora ? TRAIT_EORAN_CONTENTED : TRAIT_PACIFISM
 	REMOVE_TRAIT(user, trait_given, "peaceflower_[REF(src)]")
 	if(istype(user) && (user?.head == src || user?.wear_mask == src))
 		user.remove_status_effect(/datum/status_effect/buff/peaceflower)
@@ -384,10 +384,10 @@
 		return FALSE
 
 	var/holy_skill = user.get_skill_level(associated_skill)
-	var/mob/living/carbon/human/H = user
+	var/mob/living/carbon/human/human_user = user
 	var/patron = FALSE
-	if(ishuman(H))
-		patron = user.patron
+	if(ishuman(human_user))
+		patron = user.get_true_patron()
 	target.AddComponent(/datum/component/blessed_food, user, holy_skill, patron)
 	to_chat(user, span_notice("You bless [target] with Eora's love!"))
 	return TRUE
@@ -504,8 +504,8 @@
 	else
 		happiness_tier = 1
 
-/obj/structure/eoran_pomegranate_tree/attackby(obj/item/I, mob/user)
-	if(istype(I, /obj/item/reagent_containers/food/snacks/eoran_aril/crimson))
+/obj/structure/eoran_pomegranate_tree/attackby(obj/item/offering, mob/user)
+	if(istype(offering, /obj/item/reagent_containers/food/snacks/eoran_aril/crimson))
 		if(iscarbon(user))
 			var/mob/living/carbon/human/sacrifice = user
 			user.visible_message(
@@ -516,30 +516,30 @@
 				return
 			sacrifice.set_blood_volume(max(0, sacrifice.get_blood_volume() - ((BLOOD_VOLUME_NORMAL * 0.03) + (sacrifice.get_blood_volume() * 0.06))))
 			obj_integrity = min(max_integrity, obj_integrity + max_integrity / 4)
-			qdel(I)
+			qdel(offering)
 			update_icon()
 			return TRUE
-	if(istype(I, /obj/item/ash))
+	if(istype(offering, /obj/item/ash))
 		if(iscarbon(user))
-			var/mob/living/carbon/c = user
-			if(c.patron.type != /datum/patron/divine/eora)
+			var/mob/living/carbon/carbon_user = user
+			if(carbon_user.get_true_patron()?.type != /datum/patron/divine/eora)
 				to_chat(user, span_warning("The tree rejects your offering. Only followers of Eora may offer ash."))
 				return TRUE
 		if(ash_offered)
 			to_chat(user, span_warning("Covering the tree in additional ash seems to anger it, leaves flare out and the ash flutters to the floor. The aura is renewed."))
-			qdel(I)
+			qdel(offering)
 			ash_offered = FALSE
 			aura_range = 7
 			return TRUE
 
-		qdel(I)
+		qdel(offering)
 		ash_offered = TRUE
 		ash_effect_start_time = world.time
 		to_chat(user, span_notice("The tree shudders as you coats its leaves in ash. The leaves seem to wilt ever so slightly whilst its aura starts to wane."))
 		update_icon()
 		return TRUE
 
-	if(istype(I, /obj/item/rogueweapon/huntingknife/scissors) || (istype(I, /obj/item/rogueweapon/huntingknife/throwingknife/bauernwehr) && user.used_intent.type == /datum/intent/snip))
+	if(istype(offering, /obj/item/rogueweapon/huntingknife/scissors) || (istype(offering, /obj/item/rogueweapon/huntingknife/throwingknife/bauernwehr) && user.used_intent.type == /datum/intent/snip))
 		if(prune_count >= 1)
 			to_chat(user, span_warning("The tree has been fully pruned already!"))
 			return TRUE
@@ -553,15 +553,15 @@
 			happiness = min(happiness + 5, 100)
 			update_happiness_tier()
 			if(iscarbon(user))
-				var/mob/living/carbon/C = user
-				add_sleep_experience(user, /datum/skill/labor/farming, C.STAINT * 0.5)
+				var/mob/living/carbon/carbon_user = user
+				add_sleep_experience(user, /datum/skill/labor/farming, carbon_user.STAINT * 0.5)
 
 			to_chat(user, span_notice("You prune some branches."))
 			update_icon()
 			return TRUE
 
-	if(istype(I, /obj/item/reagent_containers) && !istype(I, /obj/item/reagent_containers/food/snacks))
-		var/obj/item/reagent_containers/container = I
+	if(istype(offering, /obj/item/reagent_containers) && !istype(offering, /obj/item/reagent_containers/food/snacks))
+		var/obj/item/reagent_containers/container = offering
 		if(water_happiness >= 40)
 			to_chat(user, span_warning("The tree can't absorb any more water right now!"))
 			return TRUE
@@ -582,8 +582,8 @@
 		if(do_after(user, 1 SECONDS, target = src))
 			container.reagents.remove_reagent(water_type, 20)
 			if(iscarbon(user))
-				var/mob/living/carbon/C = user
-				add_sleep_experience(user, /datum/skill/labor/farming, C.STAINT * 0.5)
+				var/mob/living/carbon/carbon_user = user
+				add_sleep_experience(user, /datum/skill/labor/farming, carbon_user.STAINT * 0.5)
 
 			water_happiness += actual_gain
 			happiness = min(happiness + actual_gain, 100)
@@ -593,8 +593,8 @@
 			update_icon()
 			return TRUE
 
-	if(istype(I, /obj/item/compost) || istype(I, /obj/item/fertilizer))
-		if(istype(I, /obj/item/fertilizer) && growth_stage != FRUITING)
+	if(istype(offering, /obj/item/compost) || istype(offering, /obj/item/fertilizer))
+		if(istype(offering, /obj/item/fertilizer) && growth_stage != FRUITING)
 			to_chat(user, span_warning("The tree won't absorb the fertilizer properly until it is maturing or fully grown."))
 			return TRUE
 
@@ -608,10 +608,10 @@
 		var/actual_gain = min(potential_gain, remaining_cap)
 
 		if(do_after(user, 1 SECONDS, target = src))
-			qdel(I)
+			qdel(offering)
 			if(iscarbon(user))
-				var/mob/living/carbon/C = user
-				add_sleep_experience(user, /datum/skill/labor/farming, C.STAINT * 0.5)
+				var/mob/living/carbon/carbon_user = user
+				add_sleep_experience(user, /datum/skill/labor/farming, carbon_user.STAINT * 0.5)
 
 			fertilizer_happiness += actual_gain
 			happiness = min(happiness + actual_gain, 100)
@@ -621,9 +621,9 @@
 			update_icon()
 			return TRUE
 
-	if(istype(I, /obj/item/roguegem/ruby) || istype(I, /obj/item/alch/transisdust) || istype(I, /obj/item/reagent_containers/food/snacks/eoran_aril/opalescent))
+	if(istype(offering, /obj/item/roguegem/ruby) || istype(offering, /obj/item/alch/transisdust) || istype(offering, /obj/item/reagent_containers/food/snacks/eoran_aril/opalescent))
 
-		if(I.type in tree_offerings)
+		if(offering.type in tree_offerings)
 			to_chat(user, span_warning("This object has already been offered to the tree!"))
 			return TRUE
 
@@ -631,8 +631,8 @@
 			to_chat(user, span_warning("The tree has received enough offerings for now!"))
 			return TRUE
 
-		qdel(I)
-		tree_offerings += I.type
+		qdel(offering)
+		tree_offerings += offering.type
 
 		happiness = min(happiness + 10, 100)
 		update_happiness_tier()
@@ -646,14 +646,14 @@
 	if(.)
 		if(!was_destroyed && obj_destroyed)
 			if(iscarbon(user))
-				var/mob/living/carbon/c = user
-				if(c.patron.type == /datum/patron/divine/eora)
-					c.apply_status_effect(/datum/status_effect/debuff/eoran_wilting)
+				var/mob/living/carbon/carbon_user = user
+				if(carbon_user.get_true_patron()?.type == /datum/patron/divine/eora)
+					carbon_user.apply_status_effect(/datum/status_effect/debuff/eoran_wilting)
 				else
-					to_chat(c, span_warning("A divine curse strikes you for destroying the sacred tree!"))
-					c.adjustFireLoss(100)
-					c.ignite_mob()
-					c.add_stress(/datum/stressevent/psycurse)
+					to_chat(carbon_user, span_warning("A divine curse strikes you for destroying the sacred tree!"))
+					carbon_user.adjustFireLoss(100)
+					carbon_user.ignite_mob()
+					carbon_user.add_stress(/datum/stressevent/psycurse)
 			SEND_SIGNAL(user, COMSIG_MOB_FELL_TREE)
 			record_featured_stat(FEATURED_STATS_TREE_FELLERS, user)
 			record_round_statistic(STATS_TREES_CUT)
@@ -903,7 +903,7 @@
 		return FALSE
 
 	// Eoran alignment check
-	if(!(user.patron.type == /datum/patron/divine/eora))
+	if(!(user.get_true_patron()?.type == /datum/patron/divine/eora))
 		to_chat(user, span_warning("The fruit vanishes as you reach for it!"))
 		return FALSE
 
@@ -1020,7 +1020,7 @@
 	var/mob/living/living_user = user
 	if(istype(living_user)\
 		&& (fruit_tier == 4)\
-		&& ((living_user.patron.type == /datum/patron/divine/eora) || HAS_TRAIT(living_user, TRAIT_CHOSEN))\
+		&& ((living_user.get_true_patron()?.type == /datum/patron/divine/eora) || HAS_TRAIT(living_user, TRAIT_CHOSEN))\
 		&& user.get_stress_event(/datum/stressevent/psyprayer)\
 		&& !HAS_TRAIT(living_user, TRAIT_EORAN_PITY))
 		to_chat(user, span_notice("Eora responds to your prayer, granting you a seed to nurture!"))
@@ -1058,8 +1058,8 @@
 /obj/item/reagent_containers/food/snacks/eoran_aril/examine(mob/user)
 	. = ..()
 	if(iscarbon(user))
-		var/mob/living/carbon/c = user
-		if(c.patron.type == /datum/patron/divine/eora)
+		var/mob/living/carbon/carbon_user = user
+		if(carbon_user.get_true_patron()?.type == /datum/patron/divine/eora)
 			. += span_info(effect_desc)
 
 /obj/item/reagent_containers/food/snacks/eoran_aril/proc/apply_effects(mob/living/carbon/eater)
@@ -1220,22 +1220,22 @@
 
 /obj/item/reagent_containers/food/snacks/eoran_aril/ashen/apply_effects(mob/living/carbon/eater)
 	if(ishuman(eater))
-		var/mob/living/carbon/human/H = eater
+		var/mob/living/carbon/human/human_eater = eater
 
-		if(H.patron.type == /datum/patron/divine/eora)
+		if(human_eater.get_true_patron()?.type == /datum/patron/divine/eora)
 			// Eora does not appreciate her followers ignoring her most sacred wishes.
-			H.apply_status_effect(/datum/status_effect/debuff/eoran_wilting)
+			human_eater.apply_status_effect(/datum/status_effect/debuff/eoran_wilting)
 		else
-			var/datum/status_effect/buff/ashen_aril/existing_effect = H.has_status_effect(/datum/status_effect/buff/ashen_aril)
+			var/datum/status_effect/buff/ashen_aril/existing_effect = human_eater.has_status_effect(/datum/status_effect/buff/ashen_aril)
 
 			if(existing_effect)
 				// Already burnt by an aril, simply stave off the ashing for 30 minutes.
 				existing_effect.prevent_reapply = TRUE
-				H.remove_status_effect(/datum/status_effect/buff/ashen_aril)
-				H.remove_filter("ashen_filter")
-				H.apply_status_effect(/datum/status_effect/buff/ashen_aril, 0, 30 MINUTES)
+				human_eater.remove_status_effect(/datum/status_effect/buff/ashen_aril)
+				human_eater.remove_filter("ashen_filter")
+				human_eater.apply_status_effect(/datum/status_effect/buff/ashen_aril, 0, 30 MINUTES)
 			else
-				H.apply_status_effect(/datum/status_effect/buff/ashen_aril, 5, 6 MINUTES)
+				human_eater.apply_status_effect(/datum/status_effect/buff/ashen_aril, 5, 6 MINUTES)
 
 /obj/item/reagent_containers/food/snacks/eoran_aril/ochre
 	name = "ochre aril"
@@ -1245,11 +1245,11 @@
 
 /obj/item/reagent_containers/food/snacks/eoran_aril/ochre/apply_effects(mob/living/carbon/eater)
 	if(ishuman(eater))
-		var/mob/living/carbon/human/H = eater
-		if(H.patron.type == /datum/patron/divine/eora)
+		var/mob/living/carbon/human/human_eater = eater
+		if(human_eater.get_true_patron()?.type == /datum/patron/divine/eora)
 			var/list/mob/living/carbon/human/target_mobs = list()
 
-			for(var/mob/living/carbon/human/target in view(7, H))
+			for(var/mob/living/carbon/human/target in view(7, human_eater))
 				if(target_mobs.len >= 2)
 					break
 				if(target.stat != DEAD)
@@ -1270,7 +1270,7 @@
 				target_mobs += target
 
 			if(target_mobs.len > 0)
-				H.apply_status_effect(/datum/status_effect/debuff/eoran_wilting)
+				human_eater.apply_status_effect(/datum/status_effect/debuff/eoran_wilting)
 				addtimer(CALLBACK(GLOBAL_PROC_REF(process_ochre_revivals), target_mobs), 0)
 
 	return ..()

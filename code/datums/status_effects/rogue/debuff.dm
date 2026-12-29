@@ -1543,3 +1543,15 @@
 		"My stomach is full of knives.", \
 		"Each breath sends glass deeper into me.")))
 	victim.emote(pick("painmoan", "groan", "cough"))
+
+/// Black Briar, middle stage. Leaves Willpower alone, because Willpower sets the speed of the infection.
+/datum/status_effect/debuff/black_briar
+	id = "black_briar"
+	alert_type = null
+	needs_processing = FALSE
+	effectedstats = list(STATKEY_STR = -1, STATKEY_CON = -1)
+
+/// Black Briar, late stage. Stacks with the one above.
+/datum/status_effect/debuff/black_briar/late
+	id = "black_briar_late"
+	effectedstats = list(STATKEY_STR = -1, STATKEY_CON = -1, STATKEY_SPD = -2, STATKEY_PER = -2, STATKEY_INT = -2)

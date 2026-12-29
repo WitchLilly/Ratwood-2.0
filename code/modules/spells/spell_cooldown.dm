@@ -645,8 +645,8 @@
 	var/newcd = base
 
 	// Dominant faith adjust
-	if(istype(living_owner) && (primary_resource_type == SPELL_COST_DEVOTION || secondary_resource_type == SPELL_COST_DEVOTION) && !ispath(living_owner.patron.associated_faith, /datum/faith/old_god) && !ispath(GLOB.dominant_faith_tracker.dominant_faith, /datum/faith/old_god))
-		if(living_owner.patron.associated_faith == GLOB.dominant_faith_tracker.dominant_faith)
+	if(istype(living_owner) && (primary_resource_type == SPELL_COST_DEVOTION || secondary_resource_type == SPELL_COST_DEVOTION) && !ispath(living_owner.get_true_patron().associated_faith, /datum/faith/old_god) && !ispath(GLOB.dominant_faith_tracker.dominant_faith, /datum/faith/old_god))
+		if(living_owner.get_true_patron().associated_faith == GLOB.dominant_faith_tracker.dominant_faith)
 			newcd -= base * DOMINANT_FAITH_ADJUST
 		else
 			newcd += base * DOMINANT_FAITH_ADJUST
@@ -1778,8 +1778,8 @@
 	var/base = cooldown_time
 	var/stat_value = get_caster_stat(user)
 	var/stat_label = get_stat_label()
-	if((primary_resource_type == SPELL_COST_DEVOTION || secondary_resource_type == SPELL_COST_DEVOTION) && !ispath(user.patron.associated_faith, /datum/faith/old_god) && !ispath(GLOB.dominant_faith_tracker.dominant_faith, /datum/faith/old_god))
-		if(user.patron.associated_faith == GLOB.dominant_faith_tracker.dominant_faith)
+	if((primary_resource_type == SPELL_COST_DEVOTION || secondary_resource_type == SPELL_COST_DEVOTION) && !ispath(user.get_true_patron().associated_faith, /datum/faith/old_god) && !ispath(GLOB.dominant_faith_tracker.dominant_faith, /datum/faith/old_god))
+		if(user.get_true_patron().associated_faith == GLOB.dominant_faith_tracker.dominant_faith)
 			breakdown += span_smallgreen("	Dominant faith: -[DisplayTimeText(base * DOMINANT_FAITH_ADJUST)]")
 		else
 			breakdown += span_smallred("	Suppressed faith: +[DisplayTimeText(base * DOMINANT_FAITH_ADJUST)]")

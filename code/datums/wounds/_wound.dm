@@ -324,6 +324,10 @@ GLOBAL_LIST_INIT(primordial_wounds, init_primordial_wounds())
 		return
 	return TRUE
 
+/// Carries state over from the wound this one replaces on another body
+/datum/wound/proc/copy_progress(datum/wound/old_wound)
+	return
+
 /// Setter for any adjustments we make to our bleed_rate, propagating them to the host bodypart.
 /datum/wound/proc/set_bleed_rate(amount)
 	if(!owner)

@@ -79,43 +79,55 @@
 /datum/dominant_faith_tracker/proc/announce_reign()
 	if((last_announce_time != 0) && (world.time <= (last_announce_time + 10 MINUTES)))
 		return // no announcement spam
-	for(var/mob/i in GLOB.player_list)
-		var/mob/living/carbon/human/H = i
-		if(!istype(H) || !H.patron || ispath(H.patron.associated_faith, /datum/faith/godless) || !H.devotion)
+	for(var/mob/player in GLOB.player_list)
+		var/mob/living/carbon/human/follower = player
+		if(!istype(follower) || !follower.devotion)
 			continue
-		to_chat(H, span_info("As the balance of faith shifts, the power of miracles waxes and wanes, favoring the pantheon dominant in the region..."))
+		var/datum/patron/true_patron = follower.get_true_patron()
+		if(!true_patron || ispath(true_patron.associated_faith, /datum/faith/godless))
+			continue
+		to_chat(follower, span_info("As the balance of faith shifts, the power of miracles waxes and wanes, favoring the pantheon dominant in the region..."))
 		if(ispath(dominant_faith, /datum/faith/old_god)) // psydon messages are always 'neutral'
-			to_chat(H, span_blue(replacetext(reign_messages[H.patron.associated_faith][dominant_faith], "$patron", get_god_name(H.patron))))
-		else if(ispath(H.patron.associated_faith, dominant_faith))
-			to_chat(H, span_boldgreen(replacetext(reign_messages[H.patron.associated_faith][dominant_faith], "$patron", get_god_name(H.patron))))
+			to_chat(follower, span_blue(replacetext(reign_messages[true_patron.associated_faith][dominant_faith], "$patron", get_god_name(true_patron))))
+		else if(ispath(true_patron.associated_faith, dominant_faith))
+			to_chat(follower, span_boldgreen(replacetext(reign_messages[true_patron.associated_faith][dominant_faith], "$patron", get_god_name(true_patron))))
 		else
-			to_chat(H, span_warningbig(replacetext(reign_messages[H.patron.associated_faith][dominant_faith], "$patron", get_god_name(H.patron))))
+			to_chat(follower, span_warningbig(replacetext(reign_messages[true_patron.associated_faith][dominant_faith], "$patron", get_god_name(true_patron))))
 	if(last_announce_time == 0) // this is our first announcement of the round! 14 minute bonus timer on this one because the first half hour of the round is a 'grace period' for latejoins to settle in
 		last_announce_time = world.time + 14 MINUTES
 	else
 		last_announce_time = world.time
 
 /datum/dominant_faith_tracker/proc/full_recalculate()
-	for(var/mob/i in GLOB.player_list)
-		var/mob/living/carbon/human/H = i
-		if(!istype(H) || !H.patron || ispath(H.patron.associated_faith, /datum/faith/godless))
+	for(var/mob/player in GLOB.player_list)
+		var/mob/living/carbon/human/follower = player
+		if(!istype(follower))
 			continue
-		totals[H.patron.associated_faith] += weights[H.patron.associated_faith]
-		influence_followers[H.patron.associated_faith] += weights[H.patron.associated_faith]
+		var/datum/patron/true_patron = follower.get_true_patron()
+		if(!true_patron || ispath(true_patron.associated_faith, /datum/faith/godless))
+			continue
+		totals[true_patron.associated_faith] += weights[true_patron.associated_faith]
+		influence_followers[true_patron.associated_faith] += weights[true_patron.associated_faith]
 
 // helper procs. call these when someone enters/leaves the round to update the totals accordingly
-/datum/dominant_faith_tracker/proc/handle_addition(mob/living/carbon/human/H)
-	if(!istype(H) || !H.patron || ispath(H.patron.associated_faith, /datum/faith/godless))
+/datum/dominant_faith_tracker/proc/handle_addition(mob/living/carbon/human/follower)
+	if(!istype(follower))
 		return
-	totals[H.patron.associated_faith] += weights[H.patron.associated_faith]
-	influence_followers[H.patron.associated_faith] += weights[H.patron.associated_faith]
+	var/datum/patron/true_patron = follower.get_true_patron()
+	if(!true_patron || ispath(true_patron.associated_faith, /datum/faith/godless))
+		return
+	totals[true_patron.associated_faith] += weights[true_patron.associated_faith]
+	influence_followers[true_patron.associated_faith] += weights[true_patron.associated_faith]
 	calculate_dominant_faith()
 
-/datum/dominant_faith_tracker/proc/handle_removal(mob/living/carbon/human/H)
-	if(!istype(H) || !H.patron || ispath(H.patron.associated_faith, /datum/faith/godless))
+/datum/dominant_faith_tracker/proc/handle_removal(mob/living/carbon/human/follower)
+	if(!istype(follower))
 		return
-	totals[H.patron.associated_faith] -= weights[H.patron.associated_faith]
-	influence_followers[H.patron.associated_faith] -= weights[H.patron.associated_faith]
+	var/datum/patron/true_patron = follower.get_true_patron()
+	if(!true_patron || ispath(true_patron.associated_faith, /datum/faith/godless))
+		return
+	totals[true_patron.associated_faith] -= weights[true_patron.associated_faith]
+	influence_followers[true_patron.associated_faith] -= weights[true_patron.associated_faith]
 	calculate_dominant_faith()
 
 /datum/dominant_faith_tracker/proc/handle_conversion(mob/living/carbon/human/H, datum/patron/old_patron)

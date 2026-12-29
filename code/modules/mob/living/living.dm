@@ -497,47 +497,48 @@
 			return
 
 		log_combat(src, target, "grabbed", addition="passive grab")
-		playsound(src.loc, 'sound/combat/shove.ogg', 50, TRUE, -1)
+		playsound(loc, 'sound/combat/shove.ogg', 50, TRUE, -1)
 		if(iscarbon(target))
-			var/mob/living/carbon/C = target
-			var/obj/item/grabbing/O = new()
-			var/used_limb = C.find_used_grab_limb(src)
-			O.name = "[C]'s [parse_zone(used_limb)]"
-			var/obj/item/bodypart/BP = C.get_bodypart(check_zone(used_limb))
-			LAZYADD(C.grabbedby, O)
-			O.grabbed = C
-			O.grabbee = src
-			O.limb_grabbed = BP
-			LAZYADD(BP.grabbedby, O)
+			var/mob/living/carbon/grabbed_carbon = target
+			var/obj/item/grabbing/grab = new()
+			var/used_limb = grabbed_carbon.find_used_grab_limb(src)
+			grab.name = "[grabbed_carbon]'s [parse_zone(used_limb)]"
+			var/obj/item/bodypart/grabbed_limb = grabbed_carbon.get_bodypart(check_zone(used_limb))
+			LAZYADD(grabbed_carbon.grabbedby, grab)
+			grab.grabbed = grabbed_carbon
+			grab.grabbee = src
+			grab.limb_grabbed = grabbed_limb
+			LAZYADD(grabbed_limb.grabbedby, grab)
 			if(item_override)
-				O.sublimb_grabbed = item_override
+				grab.sublimb_grabbed = item_override
 			else
-				O.sublimb_grabbed = used_limb
-			O.update_grabbed_spell_hud()
-			if(BP)
-				C.update_hud_hand_slot(BP.held_index)
-				C.mark_zone_selector_hud_dirty()
-			put_in_hands(O)
-			O.update_hands(src)
+				grab.sublimb_grabbed = used_limb
+			grab.update_grabbed_spell_hud()
+			if(grabbed_limb)
+				grabbed_carbon.update_hud_hand_slot(grabbed_limb.held_index)
+				grabbed_carbon.mark_zone_selector_hud_dirty()
+			put_in_hands(grab)
+			grab.update_hands(src)
 			if(HAS_TRAIT(src, TRAIT_STRONG_GRABBER) || item_override)
 				supress_message = TRUE
-				C.grippedby(src)
+				grabbed_carbon.grippedby(src)
 			if(!supress_message)
 				send_pull_message(target)
 			var/signal_result = SEND_SIGNAL(target, COMSIG_LIVING_GRAB_SELF_ATTEMPT, target, used_limb)
 			if(signal_result & COMPONENT_CANCEL_GRAB_ATTACK)
 				return FALSE
+			SEND_SIGNAL(target, COMSIG_LIVING_LIMB_GRABBED, src, used_limb)
 		else
-			var/obj/item/grabbing/O = new()
-			O.name = "[target.name]"
-			O.grabbed = target
-			O.grabbee = src
+			var/obj/item/grabbing/grab = new()
+			grab.name = "[target.name]"
+			grab.grabbed = target
+			grab.grabbee = src
 			if(item_override)
-				O.sublimb_grabbed = item_override
+				grab.sublimb_grabbed = item_override
 			else
-				O.sublimb_grabbed = target.simple_limb_hit(zone_selected)
-			put_in_hands(O)
-			O.update_hands(src)
+				grab.sublimb_grabbed = target.simple_limb_hit(zone_selected)
+			put_in_hands(grab)
+			grab.update_hands(src)
 			if(HAS_TRAIT(src, TRAIT_STRONG_GRABBER) || item_override)
 				supress_message = TRUE
 				target.grippedby(src)
@@ -553,13 +554,13 @@
 	else
 		if(!supress_message)
 			var/sound_to_play = 'sound/combat/shove.ogg'
-			playsound(src.loc, sound_to_play, 50, TRUE, -1)
-		var/obj/item/grabbing/O = new(src)
-		O.name = "[AM.name]"
-		O.grabbed = AM
-		O.grabbee = src
-		src.put_in_hands(O)
-		O.update_hands(src)
+			playsound(loc, sound_to_play, 50, TRUE, -1)
+		var/obj/item/grabbing/grab = new(src)
+		grab.name = "[AM.name]"
+		grab.grabbed = AM
+		grab.grabbee = src
+		put_in_hands(grab)
+		grab.update_hands(src)
 		update_grab_intents()
 
 //Free resists ahead.
@@ -569,11 +570,11 @@
 // - Grabbed character skill at master or higher(5).
 // - Grabbing character skill at journeymen or lower(3).
 	if(isliving(AM))
-		var/mob/living/M = AM
-		if(M.mind)
-			if(M.cmode && M.stat == CONSCIOUS && !M.restrained(ignore_grab = TRUE))
-				if(M.get_skill_level(/datum/skill/combat/wrestling) >= 5 || src.get_skill_level(/datum/skill/combat/wrestling) <= 3)
-					M.resist_grab(freeresist = TRUE) //Automatically attempt to break a passive grab if defender's combat mode is on. Anti-grabspam measure.
+		var/mob/living/resisting = AM
+		if(resisting.mind)
+			if(resisting.cmode && resisting.stat == CONSCIOUS && !resisting.restrained(ignore_grab = TRUE))
+				if(resisting.get_skill_level(/datum/skill/combat/wrestling) >= 5 || get_skill_level(/datum/skill/combat/wrestling) <= 3)
+					resisting.resist_grab(freeresist = TRUE) //Automatically attempt to break a passive grab if defender's combat mode is on. Anti-grabspam measure.
 
 /mob/living/proc/is_limb_covered(obj/item/bodypart/limb)
 	if(!limb)
@@ -1072,9 +1073,11 @@
 
 /mob/living/carbon/human/can_be_revived()
 	. = ..()
-	var/obj/item/bodypart/head/H = get_bodypart(BODY_ZONE_HEAD)
-	if(H)
-		if(H.rotted || H.skeletonized || H.brainkill)
+	if(istype(loc, /obj/structure/black_briar/heart)) // Cut the heart down first
+		return FALSE
+	var/obj/item/bodypart/head/head = get_bodypart(BODY_ZONE_HEAD)
+	if(head)
+		if(head.rotted || head.skeletonized || head.brainkill)
 			return FALSE
 	else
 		return FALSE

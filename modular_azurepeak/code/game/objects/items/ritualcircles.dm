@@ -54,7 +54,7 @@
 /obj/structure/ritualcircle/astrata/attack_hand(mob/living/user)
 	if(!..())
 		return
-	if((user.patron?.type) != /datum/patron/divine/astrata)
+	if(user.get_true_patron()?.type != /datum/patron/divine/astrata)
 		to_chat(user,span_smallred("I don't know the proper rites for this..."))
 		return
 	if(!HAS_TRAIT(user, TRAIT_RITUALIST))
@@ -122,7 +122,7 @@
 /obj/structure/ritualcircle/noc/attack_hand(mob/living/user)
 	if(!..())
 		return
-	if((user.patron?.type) != /datum/patron/divine/noc)
+	if(user.get_true_patron()?.type != /datum/patron/divine/noc)
 		to_chat(user,span_smallred("I don't know the proper rites for this..."))
 		return
 	if(!HAS_TRAIT(user, TRAIT_RITUALIST))
@@ -157,7 +157,7 @@
 	var/trickeryrites = list("Rite of the Pratfall", "Stagehand's Silence")
 
 /obj/structure/ritualcircle/xylix/attack_hand(mob/living/user)
-	if(!istype(user.patron, /datum/patron/divine/xylix))
+	if(!istype(user.get_true_patron(), /datum/patron/divine/xylix))
 		to_chat(user, span_smallred("I don't know the proper rites for this..."))
 		return
 
@@ -190,8 +190,8 @@
 			icon_state = "xylix_active"
 			loc.visible_message(span_warning("[user] traces a mocking sigil upon the rune."))
 
-			for(var/mob/living/M in range(1, src))
-				M.apply_status_effect(/datum/status_effect/buff/xylix_pratfall)
+			for(var/mob/living/listener in range(1, src))
+				listener.apply_status_effect(/datum/status_effect/buff/xylix_pratfall)
 
 			user.apply_status_effect(/datum/status_effect/debuff/ritesexpended)
 			addtimer(CALLBACK(src, PROC_REF(reset_rune)), 120)
@@ -234,7 +234,7 @@
 /obj/structure/ritualcircle/ravox/attack_hand(mob/living/user)
 	if(!..())
 		return
-	if((user.patron?.type) != /datum/patron/divine/ravox)
+	if(user.get_true_patron()?.type != /datum/patron/divine/ravox)
 		to_chat(user,span_warning("I feel a scornful gaze. This rune isn't for me."))
 		return
 	if(!HAS_TRAIT(user, TRAIT_RITUALIST))
@@ -276,7 +276,7 @@
 /obj/structure/ritualcircle/pestra/attack_hand(mob/living/user)
 	if(!..())
 		return
-	if((user.patron?.type) != /datum/patron/divine/pestra)
+	if(user.get_true_patron()?.type != /datum/patron/divine/pestra)
 		to_chat(user,span_smallred("I don't know the proper rites for this..."))
 		return
 	if(!HAS_TRAIT(user, TRAIT_RITUALIST))
@@ -325,7 +325,7 @@
 /obj/structure/ritualcircle/dendor/attack_hand(mob/living/user)
 	if(!..())
 		return
-	if((user.patron?.type) != /datum/patron/divine/dendor)
+	if(user.get_true_patron()?.type != /datum/patron/divine/dendor)
 		to_chat(user,span_smallred("I don't know the proper rites for this..."))
 		return
 	if(!HAS_TRAIT(user, TRAIT_RITUALIST))
@@ -452,7 +452,7 @@
 /obj/structure/ritualcircle/malum/attack_hand(mob/living/user)
 	if(!..())
 		return
-	if((user.patron?.type) != /datum/patron/divine/malum)
+	if(user.get_true_patron()?.type != /datum/patron/divine/malum)
 		to_chat(user,span_smallred("I don't know the proper rites for this..."))
 		return
 	if(!HAS_TRAIT(user, TRAIT_RITUALIST))
@@ -515,7 +515,7 @@
 	if(!..())
 		return
 	// Allow both Abyssorites and Dreamwalkers to use the rune
-	if((user.patron?.type) != /datum/patron/divine/abyssor && !HAS_TRAIT(user, TRAIT_DREAMWALKER))
+	if(user.get_true_patron()?.type != /datum/patron/divine/abyssor && !HAS_TRAIT(user, TRAIT_DREAMWALKER))
 		to_chat(user,span_smallred("I don't know the proper rites for this..."))
 		return
 	if(!HAS_TRAIT(user, TRAIT_RITUALIST))
@@ -529,7 +529,7 @@
 	var/list/available_rites = list()
 
 	// Abyssorites get access to stirring rites
-	if(user.patron?.type == /datum/patron/divine/abyssor)
+	if(user.get_true_patron()?.type == /datum/patron/divine/abyssor)
 		available_rites += stirringrites
 
 		// Time check for Rite of the Crystal Spire
@@ -591,9 +591,9 @@
 			dreamarmor(user)
 			dreamcraft_weapon(user, choice)
 			if(ishuman(user))
-				var/mob/living/carbon/human/H = user
-				if(H.mind)
-					H.mind.special_role = "dreamwalker"
+				var/mob/living/carbon/human/human_user = user
+				if(human_user.mind)
+					human_user.mind.special_role = "dreamwalker"
 			addtimer(VARSET_CALLBACK(src, icon_state, "abyssoralt_chalky"), 240)
 
 /obj/structure/ritualcircle/abyssor_alt_inactive/proc/dreamcraft_weapon(mob/living/user, choice)
@@ -643,7 +643,7 @@
 /obj/structure/ritualcircle/abyssor/attack_hand(mob/living/user)
 	if(!..())
 		return
-	if((user.patron?.type) != /datum/patron/divine/abyssor)
+	if(user.get_true_patron()?.type != /datum/patron/divine/abyssor)
 		to_chat(user,span_smallred("I don't know the proper rites for this..."))
 		return
 	if(!HAS_TRAIT(user, TRAIT_RITUALIST))
@@ -1074,7 +1074,7 @@
 /obj/structure/ritualcircle/necra/attack_hand(mob/living/user)
 	if(!..())
 		return
-	if((user.patron?.type) != /datum/patron/divine/necra)
+	if(user.get_true_patron()?.type != /datum/patron/divine/necra)
 		to_chat(user,span_smallred("I don't know the proper rites for this..."))
 		return
 	if(!HAS_TRAIT(user, TRAIT_RITUALIST))
@@ -1249,7 +1249,7 @@
 	var/peacerites = list("Rite of Pacification", "Rite of the Open Hearth")
 
 /obj/structure/ritualcircle/eora/attack_hand(mob/living/user)
-	if((user.patron?.type) != /datum/patron/divine/eora)
+	if(user.get_true_patron()?.type != /datum/patron/divine/eora)
 		to_chat(user,span_smallred("I don't know the proper rites for this..."))
 		return
 	if(!HAS_TRAIT(user, TRAIT_RITUALIST))
@@ -1323,7 +1323,7 @@
 /obj/structure/ritualcircle/zizo/attack_hand(mob/living/user)
 	if(!..())
 		return
-	if((user.patron?.type) != /datum/patron/inhumen/zizo)
+	if(user.get_true_patron()?.type != /datum/patron/inhumen/zizo)
 		to_chat(user,span_smallred("I don't know the proper rites for this..."))
 		return
 	if(!HAS_TRAIT(user, TRAIT_RITUALIST))
@@ -1514,7 +1514,7 @@
 /obj/structure/ritualcircle/matthios/attack_hand(mob/living/user)
 	if(!..())
 		return
-	if((user.patron?.type) != /datum/patron/inhumen/matthios)
+	if(user.get_true_patron()?.type != /datum/patron/inhumen/matthios)
 		to_chat(user,span_smallred("I don't know the proper rites for this..."))
 		return
 	if(!HAS_TRAIT(user, TRAIT_RITUALIST))
@@ -1748,7 +1748,7 @@
 /obj/structure/ritualcircle/graggar/attack_hand(mob/living/user)
 	if(!..())
 		return
-	if((user.patron?.type) != /datum/patron/inhumen/graggar)
+	if(user.get_true_patron()?.type != /datum/patron/inhumen/graggar)
 		to_chat(user,span_smallred("I don't know the proper rites for this..."))
 		return
 	if(!HAS_TRAIT(user, TRAIT_RITUALIST))
@@ -1976,7 +1976,7 @@
 	var/baotharites = list("Conversion", "Unholy Boon of Fertility", "Rite of Armaments", "A Mote of Vice")
 
 /obj/structure/ritualcircle/baotha/attack_hand(mob/living/user)
-	if((user.patron?.type) != /datum/patron/inhumen/baotha)
+	if(user.get_true_patron()?.type != /datum/patron/inhumen/baotha)
 		to_chat(user,span_smallred("I don't know the proper rites for this..."))
 		return
 	if(!HAS_TRAIT(user, TRAIT_RITUALIST))
@@ -2266,7 +2266,7 @@
 	var/psydonrites = list("Conversion", "Admonishment", "Freedom", "Cleansing")
 
 /obj/structure/ritualcircle/psydon/attack_hand(mob/living/user)
-	if((user.patron?.type) != /datum/patron/old_god)
+	if(user.get_true_patron()?.type != /datum/patron/old_god)
 		to_chat(user,span_smallred("I don't know the proper rites for this..."))
 		return
 	if(!HAS_TRAIT(user, TRAIT_RITUALIST))

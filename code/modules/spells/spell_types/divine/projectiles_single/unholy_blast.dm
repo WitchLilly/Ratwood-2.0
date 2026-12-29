@@ -33,42 +33,42 @@
 /obj/projectile/energy/unholyblast/on_hit(target)
 	. = ..()
 	if(isliving(target))
-		var/mob/living/H = target
-		if(H.mob_biotypes & MOB_UNDEAD)
+		var/mob/living/victim = target
+		if(victim.mob_biotypes & MOB_UNDEAD)
 			damage += 20
 	if(ishuman(target))
-		var/mob/living/carbon/human/H = target
-		if(istype(H.patron, /datum/patron/divine))
+		var/mob/living/carbon/human/victim = target
+		if(istype(victim.patron, /datum/patron/divine))
 			damage += 20
-		if(istype(H.patron, /datum/patron/old_god))
+		if(istype(victim.patron, /datum/patron/old_god))
 			damage += 20
-		if(HAS_TRAIT(H, TRAIT_SILVER_WEAK))
-			H.visible_message("<font color='white'>The unholy strike weakens the curse temporarily!</font>")
-			to_chat(H, span_silver("Silver rebukes my presence! My vitae smolders, and my powers wane!"))
-			H.adjust_fire_stacks(2, /datum/status_effect/fire_handler/fire_stacks/sunder)
+		if(HAS_TRAIT(victim, TRAIT_SILVER_WEAK))
+			victim.visible_message("<font color='white'>The unholy strike weakens the curse temporarily!</font>")
+			to_chat(victim, span_silver("Silver rebukes my presence! My vitae smolders, and my powers wane!"))
+			victim.adjust_fire_stacks(2, /datum/status_effect/fire_handler/fire_stacks/sunder)
 		var/mob/living/carbon/human/caster
 		if (ishuman(firer))
 			caster = firer
-			switch(caster.patron.type)
+			switch(caster.get_true_patron()?.type)
 				if(/datum/patron/inhumen/baotha)
-					H.adjustToxLoss(10)
-					H.Dizzy(5)
+					victim.adjustToxLoss(10)
+					victim.Dizzy(5)
 				if(/datum/patron/inhumen/matthios)
-					if(HAS_TRAIT(H, TRAIT_NOBLE))
+					if(HAS_TRAIT(victim, TRAIT_NOBLE))
 						damage += 10 
-						H.adjust_fire_stacks(4)
-					H.adjust_fire_stacks(2)
-					H.ignite_mob()
+						victim.adjust_fire_stacks(4)
+					victim.adjust_fire_stacks(2)
+					victim.ignite_mob()
 				if(/datum/patron/inhumen/graggar)
-					H.visible_message(span_warning("A splatter of blood covers [H]'s face!"), span_warning("A glob of blood splatters my vision!"))
-					H.Dizzy(5)
-					H.blur_eyes(5)
+					victim.visible_message(span_warning("A splatter of blood covers [victim]'s face!"), span_warning("A glob of blood splatters my vision!"))
+					victim.Dizzy(5)
+					victim.blur_eyes(5)
 				if(/datum/patron/inhumen/zizo)
-					if(istype(H.patron, /datum/patron/divine/necra)) //Hilarious
-						H.adjust_fire_stacks(6)
-						H.ignite_mob()
-					H.Slowdown(3) 
-					H.visible_message(span_warning("Seething ambition sears within [H]'s mind!"), span_warning("Visions of ambition sear into my mind!"))
+					if(istype(victim.patron, /datum/patron/divine/necra)) //Hilarious
+						victim.adjust_fire_stacks(6)
+						victim.ignite_mob()
+					victim.Slowdown(3)
+					victim.visible_message(span_warning("Seething ambition sears within [victim]'s mind!"), span_warning("Visions of ambition sear into my mind!"))
 	else
 		return
 

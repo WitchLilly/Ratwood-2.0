@@ -45,3 +45,19 @@
 		if(!length(bodypart.wounds))
 			continue
 		. += bodypart.wounds
+
+/// Moves every wound to the matching limb of another body, replacing the wounds already there. Used by shapeshifting.
+/mob/living/carbon/proc/transfer_wounds_to(mob/living/carbon/recipient)
+	for(var/datum/wound/old_wound as anything in recipient.get_wounds())
+		old_wound.bodypart_owner?.remove_wound(old_wound)
+	var/list/datum/wound/moving_wounds = get_wounds()
+	for(var/datum/wound/wound as anything in moving_wounds)
+		var/obj/item/bodypart/new_limb = wound.bodypart_owner && recipient.get_bodypart(wound.bodypart_owner.body_zone)
+		if(!new_limb)
+			continue
+		// Gaining one wound can create another, so ours may already be there
+		var/datum/wound/new_wound = new_limb.add_wound(wound.type) || new_limb.has_wound(wound.type, TRUE)
+		new_wound?.copy_progress(wound)
+	// Kept apart from the loop above, because losing one wound can delete others
+	for(var/datum/wound/wound as anything in moving_wounds)
+		wound.bodypart_owner?.remove_wound(wound)

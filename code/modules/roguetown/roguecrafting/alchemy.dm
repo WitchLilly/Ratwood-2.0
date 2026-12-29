@@ -106,6 +106,14 @@
 	reqs = list(/obj/item/reagent_containers/glass/bottle/alchemical = 1, /obj/item/reagent_containers/food/snacks/grown/rogue/fyritius = 1, /obj/item/alch/golddust = 1, /obj/item/alch/viscera = 2)
 	craftdiff = 5	//Master-level
 
+/// The only cure for the Black Briar
+/datum/crafting_recipe/roguetown/alchemy/black_briar_cure
+	name = "briar cure potion"
+	category = "Table"
+	result = list(/obj/item/reagent_containers/glass/bottle/alchemical/black_briar_cure = 1)
+	reqs = list(/obj/item/reagent_containers/glass/bottle/alchemical = 1, /obj/item/black_briar_rosa/trimmed = 1, /obj/item/rogueore/iron = 1, /obj/item/alch/viscera = 1)
+	craftdiff = 4	//Expert-level
+
 /datum/crafting_recipe/roguetown/alchemy/paralytic_venom
 	name = "paralytic venom activation"
 	category = "Table"

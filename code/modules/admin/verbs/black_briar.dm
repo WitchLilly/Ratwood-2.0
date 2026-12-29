@@ -33,3 +33,47 @@
 	if(!check_rights(R_FUN))
 		return
 	SSblack_briar.plant_heart(get_turf(usr), "admin [key_name(usr)]")
+
+/// Infects someone at a chosen stage, or moves an infected host to it
+/client/proc/black_briar_infect(mob/living/carbon/target as mob in GLOB.mob_living_list)
+	set category = "Game Master.Misc"
+	set name = "Black Briar: Infect"
+
+	if(!check_rights(R_FUN))
+		return
+	if(is_briar_immune(target))
+		to_chat(usr, span_warning("[target] cannot host the Briar."))
+		return
+	var/static/list/stages = list(
+		"Hidden" = 0,
+		"Detectable" = BRIAR_THRESHOLD_DETECTABLE,
+		"Middle" = BRIAR_THRESHOLD_MIDDLE,
+		"Late" = BRIAR_THRESHOLD_LATE,
+		"Terminal" = BRIAR_THRESHOLD_TERMINAL,
+	)
+	var/choice = tgui_input_list(usr, "Which stage should [target] be at?", "Infect with Black Briar", stages)
+	if(!choice || QDELETED(target))
+		return
+	var/obj/item/bodypart/chest = target.get_bodypart(BODY_ZONE_CHEST)
+	var/datum/wound/black_briar/chest/root = get_briar_root(target) || chest?.add_wound(/datum/wound/black_briar/chest, TRUE)
+	if(!root)
+		to_chat(usr, span_warning("The Briar did not take hold in [target]."))
+		return
+	root.set_infection_fraction(stages[choice])
+	message_admins(span_adminnotice("[key_name_admin(usr)] set [key_name_admin(target)]'s Black Briar infection to [choice]."))
+	log_admin("[key_name(usr)] set [key_name(target)]'s Black Briar infection to [choice] at [AREACOORD(target)].")
+
+/// Cures one person and gives them their patron back
+/client/proc/black_briar_cure(mob/living/carbon/target as mob in GLOB.mob_living_list)
+	set category = "Game Master.Misc"
+	set name = "Black Briar: Cure"
+
+	if(!check_rights(R_FUN))
+		return
+	var/datum/wound/black_briar/chest/root = get_briar_root(target)
+	if(!root)
+		to_chat(usr, span_warning("[target] is not infected."))
+		return
+	root.cure()
+	message_admins(span_adminnotice("[key_name_admin(usr)] cured [key_name_admin(target)] of the Black Briar."))
+	log_admin("[key_name(usr)] cured [key_name(target)] of the Black Briar at [AREACOORD(target)].")

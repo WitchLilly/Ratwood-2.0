@@ -13,7 +13,7 @@
 		return
 
 	var/ritechoices = list()
-	switch (user.patron?.type)
+	switch(user.get_true_patron()?.type)
 		if(/datum/patron/inhumen/graggar)
 			ritechoices+="Rune of Violence"
 		if(/datum/patron/inhumen/zizo)

@@ -580,6 +580,8 @@
 		target.apply_status_effect(/datum/status_effect/buff/healing, healing)
 		// 225 healing but slowly released across 10 minutes, can't be refreshed.
 		target.apply_status_effect(/datum/status_effect/buff/pestra_care)
+		var/datum/wound/black_briar/chest/briar_root = get_briar_root(target)
+		briar_root?.on_miracle(user)
 		remove_infestation_charges(user, 10)
 		// We just reduced it by 1 so we can assume that we might not have enough charges to cast again.
 		update_charges(charge_count - 1)
@@ -598,7 +600,7 @@
 
 /obj/effect/proc_holder/spell/invoked/divine_rebirth
 	name = "Divine Rebirth"
-	desc = "A miraculous heal that can restore even the most grievous wounds, including missing limbs. But it requires being at maximum infestation capacity. No force can resist this miracle."
+	desc = "A miraculous heal that can restore even the most grievous wounds, including missing limbs, and cures the Black Briar outright. But it requires being at maximum infestation capacity. No force can resist this miracle."
 	overlay_icon = 'icons/mob/actions/pestramiracles.dmi'
 	action_icon = 'icons/mob/actions/pestramiracles.dmi'
 	overlay_state = "heal_ascended"
@@ -628,6 +630,8 @@
 		var/mob/living/target = targets[1]
 		target.visible_message(span_info("An ethereal, mushroom infested arm carresses [target]!"), span_notice("I feel a caring touch!"))
 		target.apply_status_effect(/datum/status_effect/buff/divine_rebirth_healing)
+		var/datum/wound/black_briar/chest/briar_root = get_briar_root(target)
+		briar_root?.cure_by_treatment()
 		SEND_SIGNAL(user, COMSIG_DIVINE_REBIRTH_CAST, target)
 		return TRUE
 	revert_cast()

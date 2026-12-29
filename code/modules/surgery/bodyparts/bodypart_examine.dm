@@ -125,7 +125,13 @@
 		if(!location_accessible)
 			bodypart_status += "Obscured by clothing."
 
-		if(bandage || length(wounds))
+		var/list/wound_names = list()
+		for(var/datum/wound/wound as anything in wounds)
+			var/wound_name = wound?.get_visible_name(user)
+			if(wound_name)
+				wound_names += wound_name
+
+		if(bandage || length(wound_names))
 			bodypart_status += "<B>Wounds:</B>"
 			if(bandage)
 				var/usedclass = "notice"
@@ -139,10 +145,7 @@
 						extratext = " (medicated)"
 				bodypart_status += "<a href='?src=[owner_ref];bandage=[REF(bandage)];bandaged_limb=[REF(src)]' class='[usedclass]'>Bandaged[extratext]</a>"
 			if(!bandage || observer_privilege)
-				for(var/datum/wound/wound as anything in wounds)
-					if(wound == null)
-						continue
-					bodypart_status += wound.get_visible_name(user)
+				bodypart_status += wound_names
 		
 	if(length(bodypart_status) <= 1)
 		bodypart_status += "[src] is healthy."
@@ -220,9 +223,9 @@
 			if(wound == null)
 				continue
 			crazy_infection ||= wound?.has_special_infection()
-			if(!wound.check_name)
-				continue
-			wound_strings |= wound.get_check_name(user)
+			var/wound_string = wound.check_name && wound.get_check_name(user)
+			if(wound_string)
+				wound_strings |= wound_string
 	status += wound_strings
 
 	if(crazy_infection)

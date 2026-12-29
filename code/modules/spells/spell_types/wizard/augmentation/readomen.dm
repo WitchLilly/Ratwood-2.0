@@ -106,15 +106,16 @@
 /datum/action/cooldown/spell/readomen/proc/cast_omen(mob/living/user)
 	var/dominant_faith = GLOB.dominant_faith_tracker.dominant_faith
 	user.visible_message(span_info("The eyes of [user] roll back into their head for a moment!"), span_info("Your eyes roll into the back of your head!"))
-	if(!istype(user) || !user.patron || ispath(user.patron.associated_faith, /datum/faith/godless))
+	var/datum/patron/true_patron = user.get_true_patron()
+	if(!istype(user) || !true_patron || ispath(true_patron.associated_faith, /datum/faith/godless))
 		to_chat(user, "<span class='warning'>For some reason, I cannot get a good grasp of the Leylines.</span>")
 		return FALSE
 	if(ispath(dominant_faith, /datum/faith/old_god))
-		to_chat(user, span_blue(replacetext(reign_messages[user.patron.associated_faith][dominant_faith], "$patron", get_god_name(user.patron))))
-	else if(ispath(user.patron.associated_faith, dominant_faith))
-		to_chat(user, span_boldgreen(replacetext(reign_messages[user.patron.associated_faith][dominant_faith], "$patron", get_god_name(user.patron))))
+		to_chat(user, span_blue(replacetext(reign_messages[true_patron.associated_faith][dominant_faith], "$patron", get_god_name(true_patron))))
+	else if(ispath(true_patron.associated_faith, dominant_faith))
+		to_chat(user, span_boldgreen(replacetext(reign_messages[true_patron.associated_faith][dominant_faith], "$patron", get_god_name(true_patron))))
 	else
-		to_chat(user, span_warningbig(replacetext(reign_messages[user.patron.associated_faith][dominant_faith], "$patron", get_god_name(user.patron))))
+		to_chat(user, span_warningbig(replacetext(reign_messages[true_patron.associated_faith][dominant_faith], "$patron", get_god_name(true_patron))))
 
 
 

@@ -1164,43 +1164,43 @@
 	if(client)
 		SSdroning.play_area_sound(get_area(src), client)
 
-	var/mob/living/carbon/human/species/wildshape/dragon_matthios/W = new shapepath(loc) //We crate a new mob for the wildshaping player to inhabit
+	var/mob/living/carbon/human/species/wildshape/dragon_matthios/dragon = new shapepath(loc) //We crate a new mob for the wildshaping player to inhabit
 
-	W.set_patron(src.patron)
-	W.gender = gender
-	W.regenerate_icons()
-	W.stored_mob = src
-	playsound(W.loc, 'sound/body/shapeshift-start.ogg', 100, FALSE, 3)
-	src.forceMove(W)
-	W.after_creation()
-	W.stored_language = new
-	W.stored_language.copy_known_languages_from(src)
-	W.stored_skills = ensure_skills().known_skills.Copy()
-	W.stored_experience = ensure_skills().skill_experience.Copy()
-	W.voice_color = voice_color
-	W.cmode_music_override = cmode_music_override
-	W.cmode_music_override_name = cmode_music_override_name
+	dragon.set_patron(get_true_patron())
+	dragon.gender = gender
+	dragon.regenerate_icons()
+	dragon.stored_mob = src
+	playsound(dragon.loc, 'sound/body/shapeshift-start.ogg', 100, FALSE, 3)
+	forceMove(dragon)
+	dragon.after_creation()
+	dragon.stored_language = new
+	dragon.stored_language.copy_known_languages_from(src)
+	dragon.stored_skills = ensure_skills().known_skills.Copy()
+	dragon.stored_experience = ensure_skills().skill_experience.Copy()
+	dragon.voice_color = voice_color
+	dragon.cmode_music_override = cmode_music_override
+	dragon.cmode_music_override_name = cmode_music_override_name
 
-	W.bleedsuppress = bleedsuppress
+	dragon.bleedsuppress = bleedsuppress
 	bleed_rate = 0
 	bleedsuppress = TRUE
-	W.set_nutrition(nutrition)
-	W.set_hydration(hydration)
+	dragon.set_nutrition(nutrition)
+	dragon.set_hydration(hydration)
 
-	mind.transfer_to(W)
-	for(var/obj/effect/proc_holder/S in W.mind.spell_list)
-		if(!istype(S, /obj/effect/proc_holder/spell/self/wingsoffreedom))
-			W.stored_spells += list(S.type)
-			W.mind.RemoveSpell(S)
+	mind.transfer_to(dragon)
+	for(var/obj/effect/proc_holder/known_spell in dragon.mind.spell_list)
+		if(!istype(known_spell, /obj/effect/proc_holder/spell/self/wingsoffreedom))
+			dragon.stored_spells += list(known_spell.type)
+			dragon.mind.RemoveSpell(known_spell)
 	skills?.known_skills = list()
 	skills?.skill_experience = list()
-	W.grant_language(/datum/language/draconic)
-	W.base_intents = list(INTENT_HELP, INTENT_DISARM, INTENT_GRAB)
-	W.update_a_intents()
+	dragon.grant_language(/datum/language/draconic)
+	dragon.base_intents = list(INTENT_HELP, INTENT_DISARM, INTENT_GRAB)
+	dragon.update_a_intents()
 
 	if(getorganslot(ORGAN_SLOT_PENIS))
 		var/obj/item/organ/penis/knotted/big/dragon_penis = new()
-		dragon_penis.Insert(W, TRUE, FALSE)
+		dragon_penis.Insert(dragon, TRUE, FALSE)
 		dragon_penis.set_massive(TRUE)
 	var/static/list/dragon_genitals = list(
 		ORGAN_SLOT_TESTICLES = /obj/item/organ/testicles,
@@ -1208,10 +1208,10 @@
 		ORGAN_SLOT_VAGINA = /obj/item/organ/vagina,
 	)
 	for(var/slot in dragon_genitals)
-		if(getorganslot(slot) && !W.getorganslot(slot))
+		if(getorganslot(slot) && !dragon.getorganslot(slot))
 			var/organ_type = dragon_genitals[slot]
 			var/obj/item/organ/genital = new organ_type()
-			genital.Insert(W, TRUE, FALSE)
+			genital.Insert(dragon, TRUE, FALSE)
 
 	// temporal traits so our body won't die or snore
 	ADD_TRAIT(src, TRAIT_NOSLEEP, TRAIT_SOURCE_WILDSHAPE)
@@ -1224,9 +1224,9 @@
 	src.status_flags |= GODMODE // so they won't die by any means
 	invisibility = oldinv
 
-	playsound(W.loc, 'sound/vo/mobs/vdragon/drgnroar.ogg', 100, FALSE, 3)
-	W.gain_inherent_skills()
-	addtimer(CALLBACK(W, PROC_REF(energy_add), 1000), 3 SECONDS)
+	playsound(dragon.loc, 'sound/vo/mobs/vdragon/drgnroar.ogg', 100, FALSE, 3)
+	dragon.gain_inherent_skills()
+	addtimer(CALLBACK(dragon, PROC_REF(energy_add), 1000), 3 SECONDS)
 
 /mob/living/carbon/human/proc/wildshape_untransform_twilight_dragon(dead, gibbed)
 	if(!stored_mob)

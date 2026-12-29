@@ -294,6 +294,8 @@
 // /mob/living signals
 #define COMSIG_LIVING_GRAB_SELF_ATTEMPT "living_grab_self_attempt"
 #define COMPONENT_CANCEL_GRAB_ATTACK 1
+/// Someone took hold of one of our limbs: (mob/living/grabber, def_zone)
+#define COMSIG_LIVING_LIMB_GRABBED "living_limb_grabbed"
 #define COMSIG_LIVING_SET_RESTING "comsig_set_resting"
 #define COMSIG_LIVING_RESIST "living_resist"					//from base of mob/living/resist() (/mob/living)
 #define COMSIG_LIVING_IGNITED "living_ignite"					//from base of mob/living/ignite_mob() (/mob/living)

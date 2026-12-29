@@ -634,3 +634,13 @@
 	timer = 5 MINUTES
 	stressadd = 1
 	desc = list(span_artery("Even I found no satisfaction in striking someone so meek."), span_artery("They denied me the thrill of a real fight."), span_artery("Their refusal to resist leaves a bitter taste."), span_artery("There was no struggle... only acceptance. That's insane."), span_artery("I expected fear, hatred, anything... but not acceptance."), span_artery("A defenseless victim is hardly worth remembering, yet the thought lingers."), span_artery("Why won't the image of their helplessness leave my mind?"))
+
+/datum/stressevent/black_briar
+	timer = INFINITY
+	stressadd = 5
+	desc = span_red("Something is scratching at the inside of my lungs.")
+
+/datum/stressevent/black_briar_late
+	timer = INFINITY
+	stressadd = 10
+	desc = span_boldred("I want to feel the moonlight on my skin. I want to plant my soles in the dirt. I hear music. It hurts. They hurt. Together.")

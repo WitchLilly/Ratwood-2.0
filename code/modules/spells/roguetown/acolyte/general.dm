@@ -30,11 +30,11 @@
 
 	if(HAS_TRAIT(user, TRAIT_RESONANCE))//If the caster has the special funny Astratan trait...
 		for(var/mob/living/carbon/fortified in view(2, get_turf(user)))
-			if(user.patron?.undead_hater && (fortified.mob_biotypes & MOB_UNDEAD))//Resonance allows one to bypass the check above via an AoE. Slight damage to undead as a result.
+			if(user.get_true_patron()?.undead_hater && (fortified.mob_biotypes & MOB_UNDEAD))//Resonance allows one to bypass the check above via an AoE. Slight damage to undead as a result.
 				fortified.adjustFireLoss(5)
 			else if(iscarbon(fortified))
-				var/mob/living/carbon/C = fortified
-				C.apply_status_effect(/datum/status_effect/buff/fortify)
+				var/mob/living/carbon/fortified_carbon = fortified
+				fortified_carbon.apply_status_effect(/datum/status_effect/buff/fortify)
 
 	if(HAS_TRAIT(target, TRAIT_PSYDONITE))
 		target.visible_message(span_info("[target] stirs for a moment, the miracle dissipates."), span_notice("A dull warmth swells in your heart, only to fade as quickly as it arrived."))
@@ -43,7 +43,7 @@
 		return FALSE
 
 	var/feign_heal = FALSE
-	if(user.patron?.undead_hater && (target.mob_biotypes & MOB_UNDEAD))
+	if(user.get_true_patron()?.undead_hater && (target.mob_biotypes & MOB_UNDEAD))
 		if(SEND_SIGNAL(target, COMSIG_LIVING_MIRACLE_SEAR, user) & COMPONENT_MIRACLE_SEAR_REFUSED)
 			feign_heal = TRUE
 		else
@@ -64,7 +64,7 @@
 	var/message_out = span_info("A choral sound comes from above and [target] is healed!")
 	var/message_self = span_notice("I am bathed in healing choral hymns!")
 
-	user.patron.on_lesser_heal(user, target, &message_out, &message_self, &conditional_buff, &situational_bonus, &is_inhumen)
+	user.get_true_patron().on_lesser_heal(user, target, &message_out, &message_self, &conditional_buff, &situational_bonus, &is_inhumen)
 
 	if(feign_heal)
 		target.visible_message(message_out, message_self)
@@ -78,7 +78,7 @@
 		healing += situational_bonus
 
 	if(!ishuman(target))
-		target.apply_status_effect(/datum/status_effect/buff/healing, healing, is_inhumen, user.patron)
+		target.apply_status_effect(/datum/status_effect/buff/healing, healing, is_inhumen, user.get_true_patron())
 		return TRUE
 
 	var/mob/living/carbon/human/human = target
@@ -99,8 +99,10 @@
 		human.emote("agony")
 		return FALSE
 
-	target.apply_status_effect(/datum/status_effect/buff/healing, healing, is_inhumen, user.patron)
+	target.apply_status_effect(/datum/status_effect/buff/healing, healing, is_inhumen, user.get_true_patron())
 	target.visible_message(message_out, message_self)
+	var/datum/wound/black_briar/chest/briar_root = get_briar_root(target)
+	briar_root?.on_miracle(user)
 
 	return TRUE
 
@@ -137,7 +139,7 @@
 			user.playsound_local(user, 'sound/magic/PSY.ogg', 100, FALSE, -1)
 			playsound(target, 'sound/magic/PSY.ogg', 100, FALSE, -1)
 			return FALSE
-		if(user.patron?.undead_hater && (target.mob_biotypes & MOB_UNDEAD)) //positive energy harms the undead
+		if(user.get_true_patron()?.undead_hater && (target.mob_biotypes & MOB_UNDEAD)) //positive energy harms the undead
 			if(SEND_SIGNAL(target, COMSIG_LIVING_MIRACLE_SEAR, user) & COMPONENT_MIRACLE_SEAR_REFUSED)
 				target.visible_message(span_info("A wreath of gentle light passes over [target]!"), span_notice("I'm bathed in holy light!"))
 				return TRUE
@@ -147,8 +149,8 @@
 			return TRUE
 		target.visible_message(span_info("A wreath of gentle light passes over [target]!"), span_notice("I'm bathed in holy light!"))
 		if(iscarbon(target))
-			var/mob/living/carbon/C = target
-			C.apply_status_effect(/datum/status_effect/buff/fortify)
+			var/mob/living/carbon/carbon_target = target
+			carbon_target.apply_status_effect(/datum/status_effect/buff/fortify)
 		else
 			target.adjustBruteLoss(-50)
 			target.adjustFireLoss(-50)

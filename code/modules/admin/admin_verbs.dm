@@ -176,7 +176,9 @@ GLOBAL_LIST_INIT(admin_verbs_fun, list(
 	/client/proc/smite,
 	/client/proc/black_briar_purge,
 	/client/proc/black_briar_toggle_growth,
-	/client/proc/black_briar_plant_heart
+	/client/proc/black_briar_plant_heart,
+	/client/proc/black_briar_cure,
+	/client/proc/black_briar_infect
 	))
 GLOBAL_PROTECT(admin_verbs_fun)
 GLOBAL_LIST_INIT(admin_verbs_spawn, list(/datum/admins/proc/spawn_atom, /datum/admins/proc/podspawn_atom, /client/proc/respawn_character, /datum/admins/proc/beaker_panel))

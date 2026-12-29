@@ -25,15 +25,15 @@
 		revert_cast()
 		return FALSE
 
-	var/mob/living/carbon/human/H = targets[1]
+	var/mob/living/carbon/human/patient = targets[1]
 
-	if(H == user)
+	if(patient == user)
 		to_chat(user, span_warning("My own Lux maintains purity."))
 		revert_cast()
 		return FALSE
 
-	if(H.stat == DEAD)
-		to_chat(user, span_warning("[H]'s Lux is gone. I can't do anything, anymore."))
+	if(patient.stat == DEAD)
+		to_chat(user, span_warning("[patient]'s Lux is gone. I can't do anything, anymore."))
 		user.emote("cry")
 		revert_cast()
 		return FALSE
@@ -42,8 +42,8 @@
 	var/blood_wept = FALSE
 
 	// Transfer wounds.
-	if(ishuman(H) && ishuman(user))
-		var/mob/living/carbon/human/C_target = H
+	if(ishuman(patient) && ishuman(user))
+		var/mob/living/carbon/human/C_target = patient
 		var/mob/living/carbon/human/C_caster = user
 		var/list/datum/wound/tw_List = C_target.get_wounds()
 
@@ -66,42 +66,48 @@
 					targetwound.apply_to_bodypart(c_BP, silent = TRUE, crit_message = FALSE)
 					targetwound.set_bleed_rate(pre_bleeding) // but we have to manually force a bleed_rate reset for it to cache properly
 					if(targetwound.severity >= WOUND_SEVERITY_SEVERE)
-						if(HAS_TRAIT(H, TRAIT_INQUISITION))
-							to_chat(H, span_notice("You feel your wounds slipping away."))
+						if(HAS_TRAIT(patient, TRAIT_INQUISITION))
+							to_chat(patient, span_notice("You feel your wounds slipping away."))
 						else
-							to_chat(H, span_danger("You feel a tear as a fragment of your lux is replaced!"))
+							to_chat(patient, span_danger("You feel a tear as a fragment of your lux is replaced!"))
 						C_caster.visible_message(span_danger("Twisting threads of silvery lux blossom upon [C_caster]'s flesh, conveying [targetwound] upon [C_caster.p_their()] [c_BP.name]!"), span_boldwarning("You shudder in pain as a [targetwound] violently weeps into being upon your [c_BP.name]!"))
-					new /obj/effect/temp_visual/psyheal_rogue(get_turf(H), "#487e97")
+					new /obj/effect/temp_visual/psyheal_rogue(get_turf(patient), "#487e97")
 					new /obj/effect/temp_visual/psyheal_rogue(get_turf(user), "#487e97")
 					C_target.Beam(C_caster, icon_state="heal_psycross", icon='modular_azurepeak/icons/effects/miracle-healing.dmi', time = 5)
 
 	// Transfer blood
-	if(H.get_blood_volume() < BLOOD_VOLUME_NORMAL)
+	if(patient.get_blood_volume() < BLOOD_VOLUME_NORMAL)
 		blood_wept = TRUE
 		var/blood_transfer = 0
-		blood_transfer = BLOOD_VOLUME_NORMAL - H.get_blood_volume()
-		H.set_blood_volume(BLOOD_VOLUME_NORMAL)
+		blood_transfer = BLOOD_VOLUME_NORMAL - patient.get_blood_volume()
+		patient.set_blood_volume(BLOOD_VOLUME_NORMAL)
 		user.adjust_blood_volume(-(blood_transfer))
-		if(HAS_TRAIT(H, TRAIT_INQUISITION))
-			to_chat(H, span_notice("You feel blood flowing back into your body."))
+		if(HAS_TRAIT(patient, TRAIT_INQUISITION))
+			to_chat(patient, span_notice("You feel blood flowing back into your body."))
 		else
-			to_chat(H, span_warning("You feel your lux shiver as your blood replenishes!"))
-		user.visible_message(span_warning("A sudden pallor overtakes [user] as [user.p_their()] lyfeblood flees [user.p_their()] pores and into [H]!"), span_warning("You feel your blood drain into [H]!"))
-		new /obj/effect/temp_visual/psyheal_rogue(get_turf(H), "#487e97")
+			to_chat(patient, span_warning("You feel your lux shiver as your blood replenishes!"))
+		user.visible_message(span_warning("A sudden pallor overtakes [user] as [user.p_their()] lyfeblood flees [user.p_their()] pores and into [patient]!"), span_warning("You feel your blood drain into [patient]!"))
+		new /obj/effect/temp_visual/psyheal_rogue(get_turf(patient), "#487e97")
 		new /obj/effect/temp_visual/psyheal_rogue(get_turf(user), "#487e97")
 
+	// The Briar cannot be taken from its host, only fed
+	var/datum/wound/black_briar/chest/briar_root = get_briar_root(patient)
+	var/briar_wept = briar_root?.on_weep(user)
+
 	if(!wounds_wept && !blood_wept)
-		to_chat(user, span_warning("There is no reason to purify [H]."))
+		if(briar_wept)
+			return TRUE
+		to_chat(user, span_warning("There is no reason to purify [patient]."))
 		revert_cast()
 		return FALSE
 
 	// Notify the user and target
 	to_chat(user, span_notice("You purify their Lux with the merging of theirs and your own, for a mote."))
-	if(HAS_TRAIT(H, TRAIT_INQUISITION))
-		to_chat(H, span_notice("Your wounds are being removed by the silver string."))
+	if(HAS_TRAIT(patient, TRAIT_INQUISITION))
+		to_chat(patient, span_notice("Your wounds are being removed by the silver string."))
 	else
-		to_chat(H, span_danger("You feel something grabbing at your Lux, stealing parts of it!"))
-		to_chat(H, span_notice("Your wounds seem to be vanishing."))
+		to_chat(patient, span_danger("You feel something grabbing at your Lux, stealing parts of it!"))
+		to_chat(patient, span_notice("Your wounds seem to be vanishing."))
 	return TRUE
 
 /obj/effect/proc_holder/spell/self/psydonrespite
